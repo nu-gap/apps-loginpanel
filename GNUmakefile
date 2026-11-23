@@ -48,6 +48,7 @@ APP_NAME = loginpanel
 TOOL_NAME = loginpaneld
 
 loginpanel_PRINCIPAL_CLASS = LoginApplication
+loginpanel_APPLICATION_ICON = loginicon.tiff
 
 loginpaneld_OBJC_FILES = loginpaneld.m
 

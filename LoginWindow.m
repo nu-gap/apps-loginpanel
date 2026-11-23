@@ -67,6 +67,7 @@
   NSPoint origin, savedOrigin;
   NSRect windowRect;
   int i = 0, j = 0;
+  const NSTimeInterval stepDuration = 0.025;
     
 
   NSLog(@"Waggling window... %@",self);
@@ -80,18 +81,21 @@
         {
 	  origin.x += 30;
 	  [self setFrameOrigin: origin];
+          [NSThread sleepForTimeInterval: stepDuration];
         }
 
       for( i = 0; i < 4; i++ )
         {
 	  origin.x -= 30;
 	  [self setFrameOrigin: origin];
+          [NSThread sleepForTimeInterval: stepDuration];
         }
 
       for( i = 0; i < 2; i++ )
         {
 	  origin.x += 30;
 	  [self setFrameOrigin: origin];
+          [NSThread sleepForTimeInterval: stepDuration];
         }
     }
   [self setFrameOrigin: savedOrigin];

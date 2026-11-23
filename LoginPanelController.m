@@ -46,6 +46,26 @@
 
 static volatile sig_atomic_t quittingSignal = 0;
 
+/* Keep the button consistent with the fixed gray panel artwork. */
+@interface LoginButtonCell : NSButtonCell
+
+@end
+
+@implementation LoginButtonCell
+
+- (void)drawBezelWithFrame: (NSRect)frame inView: (NSView *)view
+{
+  if ([self isHighlighted])
+    NSDrawGrayBezel(frame, frame);
+  else
+    NSDrawButton(frame, frame);
+  [[NSColor colorWithCalibratedWhite: [self isHighlighted] ? 0.70 : 0.55
+                             alpha: 1.0] set];
+  NSRectFill(NSInsetRect(frame, 2, 2));
+}
+
+@end
+
 static void
 catchQuittingSignal(int sig)
 {
@@ -174,16 +194,35 @@ catchQuittingSignal(int sig)
 - (void)awakeFromNib
 {
   NSButton *loginButton;
+  LoginButtonCell *loginCell;
+  NSAttributedString *loginTitle;
+  NSMutableParagraphStyle *loginTitleStyle;
   [NSApp setDelegate: self];
-  [passwordField setBackgroundColor: [NSColor textBackgroundColor]];
-  [passwordField setTextColor: [NSColor textColor]];
+  [passwordField setBackgroundColor: [NSColor whiteColor]];
+  [passwordField setTextColor: [NSColor blackColor]];
   [passwordField setDrawsBackground: YES];
   [usernameField setTarget: self];
   [usernameField setAction: @selector(usernameEntered:)];
   [passwordField setTarget: self];
   [passwordField setAction: @selector(passwordEntered:)];
   loginButton = [[NSButton alloc] initWithFrame: NSMakeRect(20, 16, 100, 30)];
-  [loginButton setTitle: @"Log In"];
+  loginCell = [[LoginButtonCell alloc] initTextCell: @"Log In"];
+  [loginCell setButtonType: NSMomentaryPushInButton];
+  [loginCell setBordered: YES];
+  [loginCell setAlignment: NSCenterTextAlignment];
+  [loginButton setCell: loginCell];
+  RELEASE(loginCell);
+  loginTitleStyle = [[NSMutableParagraphStyle alloc] init];
+  [loginTitleStyle setAlignment: NSCenterTextAlignment];
+  loginTitle = [[NSAttributedString alloc] initWithString: @"Log In"
+    attributes: [NSDictionary dictionaryWithObjectsAndKeys:
+      [NSColor blackColor], NSForegroundColorAttributeName,
+      [NSFont systemFontOfSize: [NSFont systemFontSize]], NSFontAttributeName,
+      loginTitleStyle, NSParagraphStyleAttributeName,
+      nil]];
+  RELEASE(loginTitleStyle);
+  [loginButton setAttributedTitle: loginTitle];
+  RELEASE(loginTitle);
   [loginButton setTarget: self];
   [loginButton setAction: @selector(passwordEntered:)];
   [[window contentView] addSubview: loginButton];
